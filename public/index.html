@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Programación Académica</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #f7f7f7; }
+    .card { background: #fff; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+    input, button { padding: 10px; margin: 5px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>📚 Programación Académica</h1>
+
+  <div class="card">
+    <h3>Agregar Programación</h3>
+    <form id="form">
+      <input id="carrera" placeholder="Carrera" required>
+      <input id="materia" placeholder="Materia" required>
+      <input id="docente" placeholder="Docente" required>
+      <input id="horario" placeholder="Horario (ej: 6-8 PM)" required>
+      <input id="fecha" type="date" required>
+      <button type="submit">Agregar</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Registros</h3>
+    <div id="lista">Cargando...</div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    async function cargar() {
+      const res = await fetch(`${API}/api/programas`);
+      const data = await res.json();
+      let html = '<table><thead><tr><th>Carrera</th><th>Materia</th><th>Docente</th><th>Horario</th><th>Fecha</th><th>Acción</th></tr></thead><tbody>';
+      data.forEach(p => {
+        html += `<tr>
+          <td>${p.carrera}</td>
+          <td>${p.materia}</td>
+          <td>${p.docente}</td>
+          <td>${p.horario}</td>
+          <td>${p.fecha}</td>
+          <td><button onclick="eliminar('${p._id}')">❌</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('lista').innerHTML = html;
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        carrera: document.getElementById('carrera').value,
+        materia: document.getElementById('materia').value,
+        docente: document.getElementById('docente').value,
+        horario: document.getElementById('horario').value,
+        fecha: document.getElementById('fecha').value,
+      };
+      await fetch(`${API}/api/programas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      cargar();
+    });
+
+    async function eliminar(id) {
+      if (confirm('¿Eliminar este registro?')) {
+        await fetch(`${API}/api/programas/${id}`, { method: 'DELETE' });
+        cargar();
+      }
+    }
+
+    cargar();
+  </script>
+</body>
+</html>
